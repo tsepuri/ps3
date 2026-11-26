@@ -1,0 +1,249 @@
+---
+title: "Reproducibility check: de la Fuente et al. (2014)"
+author: "Tarun Sepuri"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Article
+
+- Citation and DOI: De la Fuente, J., Santiago, J., Román, A., Dumitrache, C., & Casasanto, D. (2014). When you think about it, your past is in front of you: How culture shapes spatial conceptions of time. Psychological science, 25(9), 1682-1690. https://doi.org/10.1177/0956797614534695
+- Data/materials repository URL: https://osf.io/uh3in
+- Part A (known case) or Part B (a classmate's project paper): Part A
+- Part B only: the classmate's project repo, and which target outcome is its key effect:
+
+## Target outcomes
+
+Written **before** opening the data. Quote each from the paper. In Part B, one of these must
+be the project's key effect.
+
+| # | Target outcome (quoted) | Paper value(s) |
+|---|---|---|
+| 1 | According to a mixed analysis of variance (ANOVA) with group (Spanish vs. Moroccan) as a between-subjects factor and temporal focus (past vs. future) as a within-subjectS factor, temporal focus differed significantly between Spaniards and Moroccans, as indicated by a significant interaction of temporal focus and group | F(1, 78) = 19.12, p = .001, ηp2 = .20 |
+| 2 | Moroccans showed greater agreement with past-focused statements than Spaniards did | t(78) = 4.04, p = .001 |
+| 3 | Spaniards showed greater agreement with future-focused statements than Moroccans did | t(78) = −3.32, p = .001 |
+
+## Materials inventory
+
+| Item | Available? | Notes |
+|---|---|---|
+| Raw data | Yes | Corrected twice |
+| Processed data | No | Can be inferred from the raw data |
+| Codebook / variable descriptions | Yes | |
+| Analysis code | No | |
+| Preregistration | No | No mention of a pre-registration |
+
+## Reproduction
+
+The agent's work, under your direction. Keep all code visible.
+
+# Step 1: Load packages
+
+```{r}
+library(tidyverse) # for data munging
+library(knitr) # for kable table formating
+library(haven) # import and export 'SPSS', 'Stata' and 'SAS' Files
+library(readxl) # import excel files
+
+# #optional packages/functions:
+# library(afex) # anova functions
+# library(ez) # anova functions 2
+# library(scales) # for plotting
+# std.err <- function(x) sd(x)/sqrt(length(x)) # standard error
+```
+
+# Step 2: Load data
+
+```{r}
+# Just Experiment 2
+data_path <- 'materials/part_a/data/DeLaFuenteEtAl_2014_RawData.xls'
+d <- read_excel(data_path, sheet=3)
+
+# The folder also contains two later "corrected" versions of the same workbook.
+# The ratings are identical across all three files; only participant IDs differ.
+files <- list.files("data", full.names = TRUE)
+sapply(files, function(f) {
+  x <- read_excel(f, sheet = "TFQ Exp2")
+  c(identical_ratings = identical(x[[5]], d[[5]]),
+    rows_with_different_ID = sum(x$participant != d$participant))
+})
+```
+
+# Step 3: Tidy data
+
+```{r}
+d <- d %>%
+  rename(agreement = 5) %>%
+  mutate(item_no = as.integer(str_extract(item, "^[0-9]+")))
+
+# Each participant should contribute 21 ratings (11 PAST, 10 FUTURE).
+d %>% count(group, participant) %>% filter(n != 21)
+```
+
+The participant column is wrong in this file. In both groups, participant 24 has 17 rows, participant 25 has 4, and participant 40 has 42. The rows themselves are in clean blocks of 21 (items 1 to 21 in order, checked below), so the labels on rows 501 to 521 (and the matching Spanish rows) are typos: they are the end of participant 24's block and most of participant 25's block. I reassign IDs by row position within each group. This gives the same IDs as the `_EHedit` corrected file in the folder.
+
+```{r}
+d <- d %>%
+  group_by(group) %>%
+  mutate(pid = (row_number() - 1) %/% 21 + 1,
+         pos = row_number() - (pid - 1) * 21) %>%
+  ungroup()
+
+# items appear in order 1..21 within every block of 21 rows
+all(d$item_no == d$pos)
+# items 1-11 are PAST and 12-21 are FUTURE
+d %>% distinct(subscale, item_no) %>% group_by(subscale) %>% summarise(items = paste(range(item_no), collapse = "-"))
+
+d <- d %>%
+  mutate(group = factor(ifelse(group == "Moroccan", "Moroccans", "Spaniards"),
+                        levels = c("Spaniards", "Moroccans")),
+         focus = factor(subscale, levels = c("PAST", "FUTURE")),
+         id = factor(paste(group, pid)))
+
+d %>% count(group, id) %>% count(group, n)
+```
+
+# Step 4: Run analysis
+
+## Pre-processing
+
+Average each participant's ratings within each subscale (11 past items, 10 future items). Ratings range 1 to 5 (the column header in the file says 0 to 5, but no 0s occur).
+
+```{r}
+range(d$agreement)
+pm <- d %>%
+  group_by(group, id, focus) %>%
+  summarise(rating = mean(agreement), .groups = "drop")
+```
+
+## Descriptive statistics
+
+Try to recreate Figure 2 (fig2.png, also included in the same folder as this Rmd file):
+
+```{r}
+desc <- pm %>%
+  group_by(group, focus) %>%
+  summarise(M = mean(rating), SE = sd(rating) / sqrt(n()), n = n(), .groups = "drop")
+kable(desc, digits = 3)
+
+ggplot(desc, aes(group, M, fill = focus)) +
+  geom_col(position = position_dodge(0.9), colour = "black", width = 0.9) +
+  geom_linerange(aes(ymin = M - SE, ymax = M + SE), position = position_dodge(0.9)) +
+  scale_fill_manual(values = c(PAST = "grey55", FUTURE = "grey90"),
+                    labels = c("Past-Focused Statements", "Future-Focused Statements"),
+                    name = NULL) +
+  coord_cartesian(ylim = c(2, 4)) +
+  scale_y_continuous(breaks = seq(2, 4, 0.25)) +
+  labs(x = NULL, y = "Rating") +
+  theme_classic() + theme(legend.position = "top")
+```
+
+Paper's Figure 2, read by eye: Spaniards past about 2.68, future about 3.49; Moroccans past about 3.30, future about 3.13. The reproduced means are 2.68, 3.49, 3.29, 3.12, and the error bars look the same size.
+
+## Inferential statistics
+
+> According to a mixed analysis of variance (ANOVA) with group (Spanish vs. Moroccan) as a between-subjects factor and temporal focus (past vs. future) as a within-subjects factor, temporal focus differed significantly between Spaniards and Moroccans, as indicated by a significant interaction of temporal focus and group, F(1, 78) = 19.12, p = .001, ηp2 = .20 (Fig. 2).
+
+```{r}
+aov_fit <- aov(rating ~ group * focus + Error(id / focus), data = pm)
+summary(aov_fit)
+
+within <- summary(aov_fit)[["Error: id:focus"]][[1]]
+F_int <- within["group:focus", "F value"]
+df_err <- within["Residuals", "Df"]
+c(F = F_int, df1 = 1, df2 = df_err,
+  p = within["group:focus", "Pr(>F)"],
+  eta_p2 = within["group:focus", "Sum Sq"] /
+    (within["group:focus", "Sum Sq"] + within["Residuals", "Sum Sq"]))
+```
+
+Reproduced: F(1, 78) = 19.14, p < .001, ηp² = .20. Paper: F(1, 78) = 19.12, p = .001, ηp² = .20. The F differs by 0.02. The paper's "p = .001" is presumably a rounded "p < .001"; the actual value is p = .00004.
+
+> Moroccans showed greater agreement with past-focused statements than Spaniards did, t(78) = 4.04, p = .001, 
+
+```{r}
+t_past <- t.test(rating ~ group, data = filter(pm, focus == "PAST"), var.equal = TRUE)
+t_past
+```
+
+Reproduced: t(78) = −4.00 for Spaniards minus Moroccans, so t = 4.00 in the paper's direction (Moroccans higher), p = .0001. Paper: t(78) = 4.04, p = .001. The t differs by 0.04.
+
+> and Spaniards showed greater agreement with future-focused statements than Moroccans did, t(78) = −3.32, p = .001.(de la Fuente et al., 2014, p. 1685)
+
+```{r}
+t_future <- t.test(rating ~ group, data = filter(pm, focus == "FUTURE"), var.equal = TRUE)
+t_future
+```
+
+Reproduced: t(78) = 3.36 for Spaniards minus Moroccans, which is t = −3.36 in the paper's direction (Moroccans minus Spaniards), p = .001. Paper: t(78) = −3.32, p = .001. The t differs by 0.04.
+
+## Sensitivity: which version of the participant IDs?
+
+The same analysis run on each data file, using the file's own participant column:
+
+```{r}
+run_all <- function(f) {
+  x <- read_excel(f, sheet = "TFQ Exp2") %>% rename(agreement = 5) %>%
+    mutate(id = factor(paste(group, participant)), focus = factor(subscale))
+  m <- x %>% group_by(group, id, focus) %>% summarise(rating = mean(agreement), .groups = "drop")
+  w <- suppressWarnings(summary(aov(rating ~ group * focus + Error(id / focus), data = m)))[["Error: id:focus"]][[1]]
+  tp <- t.test(rating ~ group, data = filter(m, focus == "PAST"), var.equal = TRUE)
+  tf <- t.test(rating ~ group, data = filter(m, focus == "FUTURE"), var.equal = TRUE)
+  tibble(file = basename(f), F_df2 = w["Residuals", "Df"], F = w["group:focus", "F value"],
+         t_past_df = tp$parameter, t_past = tp$statistic,
+         t_future_df = tf$parameter, t_future = tf$statistic)
+}
+map_dfr(files, run_all) %>% kable(digits = 2)
+```
+
+With the original file's IDs, participants 24 and 25 lose their past-subscale means (they get dropped from the ANOVA), giving F(1, 76) = 18.35 and t(76) = 3.86. That does not match the paper's degrees of freedom, so the authors did not analyze the file with its typos. With the IDs fixed (by position, or the `_EHedit` file), the df match the paper and every statistic is within 0.04 of the reported value.: Reflection
+
+Were you able to reproduce the results you attempted to reproduce? If not, what part(s) were you unable to reproduce?
+
+> Mostly, with minor numerical discrepancies. The direction, significance, degrees of freedom, and effect size all match. The interaction F is 19.14 vs. 19.12 reported. The past-subscale t is 4.00 vs. 4.04, and the future-subscale t is −3.36 vs. −3.32. The Figure 2 means match to about 0.01. The reported p-values of ".001" are consistent with the reproduced values if they mean p ≤ .001 (actual p = .00004, .0001, .001). I could not find an analysis choice that gives the exact reported values. Using the file's original (typo'd) IDs, the corrected file with only the Moroccan IDs fixed, or item-level tests all move the numbers further away. The remaining gap may come from small differences between the posted data and the data the authors analyzed. It is too small to change any conclusion.
+
+How difficult was it to reproduce your results? 
+
+> Moderately easy. The analysis itself is simple: subscale means per participant, a 2×2 mixed ANOVA, and two pooled-variance t-tests. The main obstacle was the participant-ID errors in the raw file.
+
+What aspects made it difficult? What aspects made it easy?
+
+> Difficult: participant IDs 24, 25 and 40 are mislabeled in both groups. Analyzing the file as posted gives the wrong df (76 instead of 78) and different statistics. The column header says the scale is 0 to 5, but the data are 1 to 5. The Notes sheet does not say how the items were aggregated, and the paper reports rounded p-values ("p = .001"). Easy: the data are in long, tidy format with group, subscale and item labelled; the rows are in strict item order, so the ID error could be fixed unambiguously; and the paper states the design and df clearly.
+
+## Checker's verdict
+
+Filled in by you, not the agent.
+
+| # | Paper value | Reproduced value | Verdict (exact / minor / major / not reproducible) | Reason for discrepancy |
+|---|---|---|---|---|
+| 1 | F(1, 78)=19.12, p=.001, ηp2=.20 | F(1, 78)=19.14, p<.001, ηp2=.20 | Minor | Typo or small differences in data used, p=.001 was to be interpreted as p<.001 |
+| 2 | t(78)=4.04, p = .001 | t(78)=4.00, p<.001 | minor | Typo or small differences in data used, p=.001 was to be interpreted as p<.001 |
+| 3 | t(78) =-3.32, p =.001 | t(78)=-3.36, p<.001 | minor | Typo or small differences in data used, p=.001 was to be interpreted as p<.001 |
+
+Agent's own claim about success, and whether it was right: The agent similarly claimed that the results were reproduced but with minor numerical discrepancies. However, the agent believed that the numerical differences were caused by small differences in the data used and did not believe that it was caused by typos. Both are possible given that the researchers provided three different versions of the raw data. Overall, the agent was right in its own claims about success but may have been overly constrained in its reasoning about differences. 
+
+## Time
+
+- Your time (hours): 20 minutes
+- Agent wall-clock time (hours): 3 minutes
+- Stopped at the 4-hour cap? What remained: Did not use up all 4 hours
+
+## Assessment
+
+The primary result was analytically reproducible and took less than 30 minutes. Understanding
+
+## AI documentation
+
+- Agent and interface (e.g., Claude Code, Codex CLI, Cursor): Claude Code
+- Model and version, if the tool reports it: Opus 5.5
+- Context you gave it (files, instructions, any context file): Provided the problem_sets folders
+- Number of times you intervened, and the most important intervention: Did not intervene.
+- Transcript: link to the exported transcript in your repo (`transcripts/`). If your tool
+  cannot export one, paste your prompts in order here instead. `transcripts/claude_code.zip`

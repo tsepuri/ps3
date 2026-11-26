@@ -1,0 +1,617 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Reproducibility Report: Group B Choice 3},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Reproducibility Report: Group B Choice 3}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+For this exercise, please try to reproduce the results from Experiment 2
+of the associated paper (de la Fuente, Santiago, Roman, Dumitrache, \&
+Casasanto, 2014). The PDF of the paper is included in the same folder as
+this Rmd file.
+
+\paragraph{Methods summary:}\label{methods-summary}
+
+Researchers tested the question of whether temporal focus differs
+between Moroccan and Spanish cultures, hypothesizing that Moroccans are
+more past-focused, whereas Spaniards are more future-focused. Two groups
+of participants (\(N = 40\) Moroccan and \(N=40\) Spanish) completed a
+temporal-focus questionnaire that contained questions about past-focused
+(``PAST'') and future-focused (``FUTURE'') topics. In response to each
+question, participants provided a rating on a 5-point Likert scale on
+which lower scores indicated less agreement and higher scores indicated
+greater agreement. The authors then performed a mixed-design ANOVA with
+agreement score as the dependent variable, group (Moroccan or Spanish,
+between-subjects) as the fixed-effects factor, and temporal focus (past
+or future, within-subjects) as the random effects factor. In addition,
+the authors performed unpaired two-sample t-tests to determine whether
+there was a significant difference between the two groups in agreement
+scores for PAST questions, and whether there was a significant
+difference in scores for FUTURE questions.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\paragraph{Target outcomes:}\label{target-outcomes}
+
+Below is the specific result you will attempt to reproduce (quoted
+directly from the results section of Experiment 2):
+
+\begin{quote}
+According to a mixed analysis of variance (ANOVA) with group (Spanish
+vs.~Moroccan) as a between-subjects factor and temporal focus (past
+vs.~future) as a within-subjectS factor, temporal focus differed
+significantly between Spaniards and Moroccans, as indicated by a
+significant interaction of temporal focus and group, F(1, 78) = 19.12, p
+= .001, ηp2 = .20 (Fig. 2). Moroccans showed greater agreement with
+past-focused statements than Spaniards did, t(78) = 4.04, p = .001, and
+Spaniards showed greater agreement with future-focused statements than
+Moroccans did, t(78) = −3.32, p = .001. (de la Fuente et al., 2014,
+p.~1685).
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Step 1: Load packages}\label{step-1-load-packages}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tidyverse) }\CommentTok{\# for data munging}
+\FunctionTok{library}\NormalTok{(knitr) }\CommentTok{\# for kable table formating}
+\FunctionTok{library}\NormalTok{(haven) }\CommentTok{\# import and export \textquotesingle{}SPSS\textquotesingle{}, \textquotesingle{}Stata\textquotesingle{} and \textquotesingle{}SAS\textquotesingle{} Files}
+\FunctionTok{library}\NormalTok{(readxl) }\CommentTok{\# import excel files}
+
+\CommentTok{\# \#optional packages/functions:}
+\CommentTok{\# library(afex) \# anova functions}
+\CommentTok{\# library(ez) \# anova functions 2}
+\CommentTok{\# library(scales) \# for plotting}
+\CommentTok{\# std.err \textless{}{-} function(x) sd(x)/sqrt(length(x)) \# standard error}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Step 2: Load data}\label{step-2-load-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Just Experiment 2}
+\NormalTok{data\_path }\OtherTok{\textless{}{-}} \StringTok{\textquotesingle{}data/DeLaFuenteEtAl\_2014\_RawData.xls\textquotesingle{}}
+\NormalTok{d }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(data\_path, }\AttributeTok{sheet=}\DecValTok{3}\NormalTok{)}
+
+\CommentTok{\# The folder also contains two later "corrected" versions of the same workbook.}
+\CommentTok{\# The ratings are identical across all three files; only participant IDs differ.}
+\NormalTok{files }\OtherTok{\textless{}{-}} \FunctionTok{list.files}\NormalTok{(}\StringTok{"data"}\NormalTok{, }\AttributeTok{full.names =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{sapply}\NormalTok{(files, }\ControlFlowTok{function}\NormalTok{(f) \{}
+\NormalTok{  x }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(f, }\AttributeTok{sheet =} \StringTok{"TFQ Exp2"}\NormalTok{)}
+  \FunctionTok{c}\NormalTok{(}\AttributeTok{identical\_ratings =} \FunctionTok{identical}\NormalTok{(x[[}\DecValTok{5}\NormalTok{]], d[[}\DecValTok{5}\NormalTok{]]),}
+    \AttributeTok{rows\_with\_different\_ID =} \FunctionTok{sum}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{participant }\SpecialCharTok{!=}\NormalTok{ d}\SpecialCharTok{$}\NormalTok{participant))}
+\NormalTok{\})}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                        data/DeLaFuenteEtAl_2014_RawData-OSF-corrected_EHedit.xls
+## identical_ratings                                                              1
+## rows_with_different_ID                                                        42
+##                        data/DeLaFuenteEtAl_2014_RawData-OSF-corrected.xls
+## identical_ratings                                                       1
+## rows_with_different_ID                                                 21
+##                        data/DeLaFuenteEtAl_2014_RawData.xls
+## identical_ratings                                         1
+## rows_with_different_ID                                    0
+\end{verbatim}
+
+\section{Step 3: Tidy data}\label{step-3-tidy-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{d }\OtherTok{\textless{}{-}}\NormalTok{ d }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{agreement =} \DecValTok{5}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{item\_no =} \FunctionTok{as.integer}\NormalTok{(}\FunctionTok{str\_extract}\NormalTok{(item, }\StringTok{"\^{}[0{-}9]+"}\NormalTok{)))}
+
+\CommentTok{\# Each participant should contribute 21 ratings (11 PAST, 10 FUTURE).}
+\NormalTok{d }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{count}\NormalTok{(group, participant) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(n }\SpecialCharTok{!=} \DecValTok{21}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 3
+##   group          participant     n
+##   <chr>                <dbl> <int>
+## 1 Moroccan                24    17
+## 2 Moroccan                25     4
+## 3 Moroccan                40    42
+## 4 young Spaniard          24    17
+## 5 young Spaniard          25     4
+## 6 young Spaniard          40    42
+\end{verbatim}
+
+The participant column is wrong in this file. In both groups,
+participant 24 has 17 rows, participant 25 has 4, and participant 40 has
+42. The rows themselves are in clean blocks of 21 (items 1 to 21 in
+order, checked below), so the labels on rows 501 to 521 (and the
+matching Spanish rows) are typos: they are the end of participant 24's
+block and most of participant 25's block. I reassign IDs by row position
+within each group. This gives the same IDs as the \texttt{\_EHedit}
+corrected file in the folder.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{d }\OtherTok{\textless{}{-}}\NormalTok{ d }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(group) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{pid =}\NormalTok{ (}\FunctionTok{row\_number}\NormalTok{() }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\%/\%} \DecValTok{21} \SpecialCharTok{+} \DecValTok{1}\NormalTok{,}
+         \AttributeTok{pos =} \FunctionTok{row\_number}\NormalTok{() }\SpecialCharTok{{-}}\NormalTok{ (pid }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{) }\SpecialCharTok{*} \DecValTok{21}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{ungroup}\NormalTok{()}
+
+\CommentTok{\# items appear in order 1..21 within every block of 21 rows}
+\FunctionTok{all}\NormalTok{(d}\SpecialCharTok{$}\NormalTok{item\_no }\SpecialCharTok{==}\NormalTok{ d}\SpecialCharTok{$}\NormalTok{pos)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] TRUE
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# items 1{-}11 are PAST and 12{-}21 are FUTURE}
+\NormalTok{d }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{distinct}\NormalTok{(subscale, item\_no) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{group\_by}\NormalTok{(subscale) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{summarise}\NormalTok{(}\AttributeTok{items =} \FunctionTok{paste}\NormalTok{(}\FunctionTok{range}\NormalTok{(item\_no), }\AttributeTok{collapse =} \StringTok{"{-}"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 2 x 2
+##   subscale items
+##   <chr>    <chr>
+## 1 FUTURE   12-21
+## 2 PAST     1-11
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{d }\OtherTok{\textless{}{-}}\NormalTok{ d }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{group =} \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(group }\SpecialCharTok{==} \StringTok{"Moroccan"}\NormalTok{, }\StringTok{"Moroccans"}\NormalTok{, }\StringTok{"Spaniards"}\NormalTok{),}
+                        \AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"Spaniards"}\NormalTok{, }\StringTok{"Moroccans"}\NormalTok{)),}
+         \AttributeTok{focus =} \FunctionTok{factor}\NormalTok{(subscale, }\AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"PAST"}\NormalTok{, }\StringTok{"FUTURE"}\NormalTok{)),}
+         \AttributeTok{id =} \FunctionTok{factor}\NormalTok{(}\FunctionTok{paste}\NormalTok{(group, pid)))}
+
+\NormalTok{d }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{count}\NormalTok{(group, id) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{count}\NormalTok{(group, n)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 2 x 3
+##   group         n    nn
+##   <fct>     <int> <int>
+## 1 Spaniards    21    40
+## 2 Moroccans    21    40
+\end{verbatim}
+
+\section{Step 4: Run analysis}\label{step-4-run-analysis}
+
+\subsection{Pre-processing}\label{pre-processing}
+
+Average each participant's ratings within each subscale (11 past items,
+10 future items). Ratings range 1 to 5 (the column header in the file
+says 0 to 5, but no 0s occur).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{range}\NormalTok{(d}\SpecialCharTok{$}\NormalTok{agreement)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 1 5
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pm }\OtherTok{\textless{}{-}}\NormalTok{ d }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(group, id, focus) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{rating =} \FunctionTok{mean}\NormalTok{(agreement), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Descriptive statistics}\label{descriptive-statistics}
+
+Try to recreate Figure 2 (fig2.png, also included in the same folder as
+this Rmd file):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{desc }\OtherTok{\textless{}{-}}\NormalTok{ pm }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(group, focus) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{M =} \FunctionTok{mean}\NormalTok{(rating), }\AttributeTok{SE =} \FunctionTok{sd}\NormalTok{(rating) }\SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()), }\AttributeTok{n =} \FunctionTok{n}\NormalTok{(), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{)}
+\FunctionTok{kable}\NormalTok{(desc, }\AttributeTok{digits =} \DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llrrr@{}}
+\toprule\noalign{}
+group & focus & M & SE & n \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Spaniards & PAST & 2.675 & 0.102 & 40 \\
+Spaniards & FUTURE & 3.492 & 0.067 & 40 \\
+Moroccans & PAST & 3.293 & 0.116 & 40 \\
+Moroccans & FUTURE & 3.120 & 0.088 & 40 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(desc, }\FunctionTok{aes}\NormalTok{(group, M, }\AttributeTok{fill =}\NormalTok{ focus)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{position =} \FunctionTok{position\_dodge}\NormalTok{(}\FloatTok{0.9}\NormalTok{), }\AttributeTok{colour =} \StringTok{"black"}\NormalTok{, }\AttributeTok{width =} \FloatTok{0.9}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ M }\SpecialCharTok{{-}}\NormalTok{ SE, }\AttributeTok{ymax =}\NormalTok{ M }\SpecialCharTok{+}\NormalTok{ SE), }\AttributeTok{position =} \FunctionTok{position\_dodge}\NormalTok{(}\FloatTok{0.9}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =} \FunctionTok{c}\NormalTok{(}\AttributeTok{PAST =} \StringTok{"grey55"}\NormalTok{, }\AttributeTok{FUTURE =} \StringTok{"grey90"}\NormalTok{),}
+                    \AttributeTok{labels =} \FunctionTok{c}\NormalTok{(}\StringTok{"Past{-}Focused Statements"}\NormalTok{, }\StringTok{"Future{-}Focused Statements"}\NormalTok{),}
+                    \AttributeTok{name =} \ConstantTok{NULL}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_cartesian}\NormalTok{(}\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{, }\DecValTok{4}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_continuous}\NormalTok{(}\AttributeTok{breaks =} \FunctionTok{seq}\NormalTok{(}\DecValTok{2}\NormalTok{, }\DecValTok{4}\NormalTok{, }\FloatTok{0.25}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \ConstantTok{NULL}\NormalTok{, }\AttributeTok{y =} \StringTok{"Rating"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_classic}\NormalTok{() }\SpecialCharTok{+} \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"top"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{reproducibilityReport_files/figure-latex/unnamed-chunk-6-1.pdf}}
+
+Paper's Figure 2, read by eye: Spaniards past about 2.68, future about
+3.49; Moroccans past about 3.30, future about 3.13. The reproduced means
+are 2.68, 3.49, 3.29, 3.12, and the error bars look the same size.
+
+\subsection{Inferential statistics}\label{inferential-statistics}
+
+\begin{quote}
+According to a mixed analysis of variance (ANOVA) with group (Spanish
+vs.~Moroccan) as a between-subjects factor and temporal focus (past
+vs.~future) as a within-subjects factor, temporal focus differed
+significantly between Spaniards and Moroccans, as indicated by a
+significant interaction of temporal focus and group, F(1, 78) = 19.12, p
+= .001, ηp2 = .20 (Fig. 2).
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{aov\_fit }\OtherTok{\textless{}{-}} \FunctionTok{aov}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group }\SpecialCharTok{*}\NormalTok{ focus }\SpecialCharTok{+} \FunctionTok{Error}\NormalTok{(id }\SpecialCharTok{/}\NormalTok{ focus), }\AttributeTok{data =}\NormalTok{ pm)}
+\FunctionTok{summary}\NormalTok{(aov\_fit)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Error: id
+##           Df Sum Sq Mean Sq F value Pr(>F)  
+## group      1  0.604  0.6036   2.881 0.0936 .
+## Residuals 78 16.341  0.2095                 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Error: id:focus
+##             Df Sum Sq Mean Sq F value   Pr(>F)    
+## focus        1   4.15   4.151   8.098  0.00566 ** 
+## group:focus  1   9.81   9.815  19.145 3.71e-05 ***
+## Residuals   78  39.99   0.513                     
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{within }\OtherTok{\textless{}{-}} \FunctionTok{summary}\NormalTok{(aov\_fit)[[}\StringTok{"Error: id:focus"}\NormalTok{]][[}\DecValTok{1}\NormalTok{]]}
+\NormalTok{F\_int }\OtherTok{\textless{}{-}}\NormalTok{ within[}\StringTok{"group:focus"}\NormalTok{, }\StringTok{"F value"}\NormalTok{]}
+\NormalTok{df\_err }\OtherTok{\textless{}{-}}\NormalTok{ within[}\StringTok{"Residuals"}\NormalTok{, }\StringTok{"Df"}\NormalTok{]}
+\FunctionTok{c}\NormalTok{(}\AttributeTok{F =}\NormalTok{ F\_int, }\AttributeTok{df1 =} \DecValTok{1}\NormalTok{, }\AttributeTok{df2 =}\NormalTok{ df\_err,}
+  \AttributeTok{p =}\NormalTok{ within[}\StringTok{"group:focus"}\NormalTok{, }\StringTok{"Pr(\textgreater{}F)"}\NormalTok{],}
+  \AttributeTok{eta\_p2 =}\NormalTok{ within[}\StringTok{"group:focus"}\NormalTok{, }\StringTok{"Sum Sq"}\NormalTok{] }\SpecialCharTok{/}
+\NormalTok{    (within[}\StringTok{"group:focus"}\NormalTok{, }\StringTok{"Sum Sq"}\NormalTok{] }\SpecialCharTok{+}\NormalTok{ within[}\StringTok{"Residuals"}\NormalTok{, }\StringTok{"Sum Sq"}\NormalTok{]))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##            F          df1          df2            p       eta_p2 
+## 1.914452e+01 1.000000e+00 7.800000e+01 3.712656e-05 1.970726e-01
+\end{verbatim}
+
+Reproduced: F(1, 78) = 19.14, p \textless{} .001, ηp² = .20. Paper: F(1,
+78) = 19.12, p = .001, ηp² = .20. The F differs by 0.02. The paper's ``p
+= .001'' is presumably a rounded ``p \textless{} .001''; the actual
+value is p = .00004.
+
+\begin{quote}
+Moroccans showed greater agreement with past-focused statements than
+Spaniards did, t(78) = 4.04, p = .001,
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{t\_past }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group, }\AttributeTok{data =} \FunctionTok{filter}\NormalTok{(pm, focus }\SpecialCharTok{==} \StringTok{"PAST"}\NormalTok{), }\AttributeTok{var.equal =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{t\_past}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Two Sample t-test
+## 
+## data:  rating by group
+## t = -4.0034, df = 78, p-value = 0.0001413
+## alternative hypothesis: true difference in means between group Spaniards and group Moroccans is not equal to 0
+## 95 percent confidence interval:
+##  -0.9255970 -0.3107666
+## sample estimates:
+## mean in group Spaniards mean in group Moroccans 
+##                2.675000                3.293182
+\end{verbatim}
+
+Reproduced: t(78) = −4.00 for Spaniards minus Moroccans, so t = 4.00 in
+the paper's direction (Moroccans higher), p = .0001. Paper: t(78) =
+4.04, p = .001. The t differs by 0.04.
+
+\begin{quote}
+and Spaniards showed greater agreement with future-focused statements
+than Moroccans did, t(78) = −3.32, p = .001.(de la Fuente et al., 2014,
+p.~1685)
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{t\_future }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group, }\AttributeTok{data =} \FunctionTok{filter}\NormalTok{(pm, focus }\SpecialCharTok{==} \StringTok{"FUTURE"}\NormalTok{), }\AttributeTok{var.equal =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{t\_future}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Two Sample t-test
+## 
+## data:  rating by group
+## t = 3.3637, df = 78, p-value = 0.001195
+## alternative hypothesis: true difference in means between group Spaniards and group Moroccans is not equal to 0
+## 95 percent confidence interval:
+##  0.1520282 0.5929718
+## sample estimates:
+## mean in group Spaniards mean in group Moroccans 
+##                  3.4925                  3.1200
+\end{verbatim}
+
+Reproduced: t(78) = 3.36 for Spaniards minus Moroccans, which is t =
+−3.36 in the paper's direction (Moroccans minus Spaniards), p = .001.
+Paper: t(78) = −3.32, p = .001. The t differs by 0.04.
+
+\subsection{Sensitivity: which version of the participant
+IDs?}\label{sensitivity-which-version-of-the-participant-ids}
+
+The same analysis run on each data file, using the file's own
+participant column:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{run\_all }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(f) \{}
+\NormalTok{  x }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(f, }\AttributeTok{sheet =} \StringTok{"TFQ Exp2"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{rename}\NormalTok{(}\AttributeTok{agreement =} \DecValTok{5}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+    \FunctionTok{mutate}\NormalTok{(}\AttributeTok{id =} \FunctionTok{factor}\NormalTok{(}\FunctionTok{paste}\NormalTok{(group, participant)), }\AttributeTok{focus =} \FunctionTok{factor}\NormalTok{(subscale))}
+\NormalTok{  m }\OtherTok{\textless{}{-}}\NormalTok{ x }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{group\_by}\NormalTok{(group, id, focus) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{summarise}\NormalTok{(}\AttributeTok{rating =} \FunctionTok{mean}\NormalTok{(agreement), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{)}
+\NormalTok{  w }\OtherTok{\textless{}{-}} \FunctionTok{suppressWarnings}\NormalTok{(}\FunctionTok{summary}\NormalTok{(}\FunctionTok{aov}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group }\SpecialCharTok{*}\NormalTok{ focus }\SpecialCharTok{+} \FunctionTok{Error}\NormalTok{(id }\SpecialCharTok{/}\NormalTok{ focus), }\AttributeTok{data =}\NormalTok{ m)))[[}\StringTok{"Error: id:focus"}\NormalTok{]][[}\DecValTok{1}\NormalTok{]]}
+\NormalTok{  tp }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group, }\AttributeTok{data =} \FunctionTok{filter}\NormalTok{(m, focus }\SpecialCharTok{==} \StringTok{"PAST"}\NormalTok{), }\AttributeTok{var.equal =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{  tf }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(rating }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group, }\AttributeTok{data =} \FunctionTok{filter}\NormalTok{(m, focus }\SpecialCharTok{==} \StringTok{"FUTURE"}\NormalTok{), }\AttributeTok{var.equal =} \ConstantTok{TRUE}\NormalTok{)}
+  \FunctionTok{tibble}\NormalTok{(}\AttributeTok{file =} \FunctionTok{basename}\NormalTok{(f), }\AttributeTok{F\_df2 =}\NormalTok{ w[}\StringTok{"Residuals"}\NormalTok{, }\StringTok{"Df"}\NormalTok{], }\AttributeTok{F =}\NormalTok{ w[}\StringTok{"group:focus"}\NormalTok{, }\StringTok{"F value"}\NormalTok{],}
+         \AttributeTok{t\_past\_df =}\NormalTok{ tp}\SpecialCharTok{$}\NormalTok{parameter, }\AttributeTok{t\_past =}\NormalTok{ tp}\SpecialCharTok{$}\NormalTok{statistic,}
+         \AttributeTok{t\_future\_df =}\NormalTok{ tf}\SpecialCharTok{$}\NormalTok{parameter, }\AttributeTok{t\_future =}\NormalTok{ tf}\SpecialCharTok{$}\NormalTok{statistic)}
+\NormalTok{\}}
+\FunctionTok{map\_dfr}\NormalTok{(files, run\_all) }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.5146}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0583}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0583}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0971}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0680}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1165}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0874}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+file
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+F\_df2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+F
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+t\_past\_df
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+t\_past
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+t\_future\_df
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+t\_future
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+DeLaFuenteEtAl\_2014\_RawData-OSF-corrected\_EHedit.xls & 78 & 19.14 &
+78 & 4.00 & 78 & -3.36 \\
+DeLaFuenteEtAl\_2014\_RawData-OSF-corrected.xls & 77 & 18.89 & 77 & 3.91
+& 78 & -3.44 \\
+DeLaFuenteEtAl\_2014\_RawData.xls & 76 & 18.35 & 76 & 3.86 & 78 &
+-3.21 \\
+\end{longtable}
+}
+
+With the original file's IDs, participants 24 and 25 lose their
+past-subscale means (they get dropped from the ANOVA), giving F(1, 76) =
+18.35 and t(76) = 3.86. That does not match the paper's degrees of
+freedom, so the authors did not analyze the file with its typos. With
+the IDs fixed (by position, or the \texttt{\_EHedit} file), the df match
+the paper and every statistic is within 0.04 of the reported value.:
+Reflection
+
+Were you able to reproduce the results you attempted to reproduce? If
+not, what part(s) were you unable to reproduce?
+
+\begin{quote}
+Mostly, with minor numerical discrepancies. The direction, significance,
+degrees of freedom, and effect size all match. The interaction F is
+19.14 vs.~19.12 reported. The past-subscale t is 4.00 vs.~4.04, and the
+future-subscale t is −3.36 vs.~−3.32. The Figure 2 means match to about
+0.01. The reported p-values of ``.001'' are consistent with the
+reproduced values if they mean p ≤ .001 (actual p = .00004, .0001,
+.001). I could not find an analysis choice that gives the exact reported
+values. Using the file's original (typo'd) IDs, the corrected file with
+only the Moroccan IDs fixed, or item-level tests all move the numbers
+further away. The remaining gap may come from small differences between
+the posted data and the data the authors analyzed. It is too small to
+change any conclusion.
+\end{quote}
+
+How difficult was it to reproduce your results?
+
+\begin{quote}
+Moderately easy. The analysis itself is simple: subscale means per
+participant, a 2×2 mixed ANOVA, and two pooled-variance t-tests. The
+main obstacle was the participant-ID errors in the raw file.
+\end{quote}
+
+What aspects made it difficult? What aspects made it easy?
+
+\begin{quote}
+Difficult: participant IDs 24, 25 and 40 are mislabeled in both groups.
+Analyzing the file as posted gives the wrong df (76 instead of 78) and
+different statistics. The column header says the scale is 0 to 5, but
+the data are 1 to 5. The Notes sheet does not say how the items were
+aggregated, and the paper reports rounded p-values (``p = .001''). Easy:
+the data are in long, tidy format with group, subscale and item
+labelled; the rows are in strict item order, so the ID error could be
+fixed unambiguously; and the paper states the design and df clearly.
+\end{quote}
+
+\end{document}

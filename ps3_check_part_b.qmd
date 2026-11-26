@@ -1,0 +1,313 @@
+---
+title: "Reproducibility check: Pardos & Bhandari (2024)"
+author: "Tarun Sepuri"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Article
+
+- Citation and DOI: Pardos, Z. A., & Bhandari, S. (2024). ChatGPT-generated help produces learning gains equivalent to human tutor-authored help on mathematics skills. Plos one, 19(5), e0304013. https://doi.org/10.1371/journal.pone.0304013
+- Data/materials repository URL: https://doi.org/10.6084/m9.figshare.23935269
+- Part A (known case) or Part B (a classmate's project paper): Part B
+- Part B only: the classmate's project repo, and which target outcome is its key effect: https://github.com/psych251/pardos2024
+
+## Target outcomes
+
+Written **before** opening the data. Quote each from the paper. In Part B, one of these must
+be the project's key effect.
+
+| # | Target outcome (quoted) | Paper value(s) |
+|---|---|---|
+| 1 | We found that compared to the 1.85% gain of the control condition (i.e., “no hints”), learners in the ChatGPT condition exhibited statistically significantly greater learning gains (p = 0.011). (**Key effect**) | p=.011, ChatGPT gain=17%, control gain=1.85% |
+| 2 | Human tutor-authored hints were not statistically significantly different from the control | p=.087, human gain=11.62%, control gain=1.85% |
+| 3 | The ChatGPT and human-authored hint learning gains were not statistically significantly separable (p = 0.416). | p=.416, ChatGPT gain=17%, human gain=11.62% |
+
+## Materials inventory
+
+| Item | Available? | Notes |
+|---|---|---|
+| Raw data | No | |
+| Processed data | Yes | Processed data aggregated for each participant is linked in the paper through figshare (https://doi.org/10.6084/m9.figshare.23935269, CC BY 4.0). Can still attempt to reproduce the target outcomes with these data but missing data about the excluded participants |
+| Codebook / variable descriptions | Partial | The figshare has descriptions of each column but there is no separate codebook |
+| Analysis code | No | Analysis plan can be inferred from the tests described in the methods |
+| Preregistration | No | No indication that the study was preregistered |
+
+## Reproduction
+
+The agent's work, under your direction. Keep all code visible.
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(car) # Anova() for Type II sums of squares
+```
+
+```{r}
+#| label: load
+d <- read_csv("materials/part_b/data/Participants.csv", show_col_types = FALSE)
+glimpse(d)
+```
+
+```{r}
+#| label: preprocess
+# No exclusions are needed: the posted file holds only the 274 analyzed participants.
+count(d, condition)              # paper: 98 ChatGPT, 86 human tutor, 90 control
+count(d, lesson, condition)
+table(d$totalUniqueSteps)        # everyone completed all 11 steps
+# learningGain is postTest - preTest, but the posted values are rounded inconsistently:
+# the same gain of two items appears as both 0.666 and 0.667 (and -0.666 / -0.667).
+# This matters for rank-based tests, which treat these as different values (see below).
+max(abs(d$postTest - d$preTest - d$learningGain))
+table(d$learningGain)
+```
+
+### Descriptives (context: Table 2 and Results text)
+
+```{r}
+#| label: descriptives
+d %>%
+  group_by(condition) %>%
+  summarise(n = n(),
+            pre_pct = 100 * mean(preTest),
+            post_pct = 100 * mean(postTest),
+            gain_pct = 100 * mean(learningGain)) %>%
+  knitr::kable(digits = 2)
+```
+
+These match the paper results exactly.
+
+### Two-way ANOVA on ranked learning gains (context)
+
+The paper reported condition F(2, 262) = 5.037, p = 0.0071; subject F(3, 262) = 6.737, p = 0.0002; interaction F(6, 262) = 0.901, p = 0.495. The paper did not say which sums of squares it used, so I ran all three types.
+
+```{r}
+#| label: ranked-anova
+d <- d %>% mutate(rank_gain = rank(learningGain))   # midranks for ties
+options(contrasts = c("contr.sum", "contr.poly"))
+fit <- lm(rank_gain ~ condition * lesson, data = d)
+summary(aov(rank_gain ~ condition * lesson, data = d))  # Type I (sequential)
+Anova(fit, type = 2)
+Anova(fit, type = 3)
+```
+
+Type II reproduced all three F statistics and p-values exactly. Type I gave condition F = 4.82 and Type III have F = 5.32.
+
+### Dunn's post-hoc test on learning gains by condition (targets 1 to 3)
+
+Dunn's test ranks all 274 learning gains together and compares mean ranks between conditions. The paper does not say whether it corrected for ties or how it adjusted p-values, so the table tries all the common options.
+
+```{r}
+#| label: dunn
+dunn_test <- function(y, g, tie_correction = TRUE) {
+  r <- rank(y); N <- length(y); g <- factor(g)
+  mean_rank <- tapply(r, g, mean); n <- table(g)
+  t <- table(y)
+  tie <- if (tie_correction) sum(t^3 - t) / (12 * (N - 1)) else 0
+  map_dfr(combn(levels(g), 2, simplify = FALSE), function(p) {
+    se <- sqrt((N * (N + 1) / 12 - tie) * (1 / n[[p[1]]] + 1 / n[[p[2]]]))
+    z <- (mean_rank[[p[1]]] - mean_rank[[p[2]]]) / se
+    tibble(comparison = paste(p, collapse = " vs "), z = z, p_unadj = 2 * pnorm(-abs(z)))
+  }) %>%
+    mutate(p_holm = p.adjust(p_unadj, "holm"),
+           p_bonferroni = p.adjust(p_unadj, "bonferroni"),
+           p_BH = p.adjust(p_unadj, "BH"))
+}
+
+dunn_test(d$learningGain, d$condition) %>% knitr::kable(digits = 4)
+dunn_test(d$learningGain, d$condition, tie_correction = FALSE) %>% knitr::kable(digits = 4)
+```
+
+With the tie correction and Holm adjustment, all three target p-values match exactly. Dunn's test produces a z statistic and p-values, not a t value. The paper reports only the Holm-adjusted p-values and the condition sizes and gains. Some of the other statistics can still be worked out from those reported numbers, as follows:
+
+- **n and gain difference:** from the condition sizes (98 / 86 / 90) and gains (17%, 11.62%, 1.85%) in the Results.
+- **z:** back-calculated by undoing the Holm adjustment. Holm multiplies the smallest raw p by 3, the next by 2 and the largest by 1, so raw p = .011 / 3, .087 / 2 and .416, and z = Φ⁻¹(1 − p/2). Because the paper's p-values are rounded, these z values are approximate.
+- **Cohen's d:** the standardized mean difference in learning gain, with a pooled SD. The paper gives no SDs, so it cannot be worked out from the paper.
+
+```{r}
+#| label: target-summary
+dunn_main <- dunn_test(d$learningGain, d$condition)
+mean_ranks <- tapply(rank(d$learningGain), d$condition, mean)
+mean_gain  <- tapply(100 * d$learningGain, d$condition, mean)
+n_cond     <- table(d$condition)
+cohens_d <- function(a, b) {
+  x <- d$learningGain[d$condition == a]; y <- d$learningGain[d$condition == b]
+  (mean(x) - mean(y)) /
+    sqrt(((length(x) - 1) * var(x) + (length(y) - 1) * var(y)) / (length(x) + length(y) - 2))
+}
+
+# Values reported in the paper (Results section)
+paper_gain <- c("ChatGPT" = 17.00, "Human tutor" = 11.62, "No-hint control" = 1.85)
+
+pairs <- tribble(
+  ~target, ~a,            ~b,                ~paper_p, ~holm_multiplier,
+  1,       "ChatGPT",     "No-hint control", .011,     3,
+  2,       "Human tutor", "No-hint control", .087,     2,
+  3,       "ChatGPT",     "Human tutor",     .416,     1)
+
+fmt <- function(x, k) formatC(x, format = "f", digits = k)
+
+target_summary <- pairs %>%
+  rowwise() %>%
+  reframe({
+    row  <- which(dunn_main$comparison %in% c(paste(a, "vs", b), paste(b, "vs", a)))
+    sgn  <- ifelse(dunn_main$comparison[row] == paste(a, "vs", b), 1, -1)
+    z    <- sgn * dunn_main$z[row]
+    z_p  <- qnorm(1 - (paper_p / holm_multiplier) / 2)
+    tibble(
+      `#` = target,
+      Comparison = paste(a, "vs", b),
+      `n a` = n_cond[[a]],
+      `n b` = n_cond[[b]],
+      `Gain a % (paper)` = paper_gain[[a]],
+      `Gain a % (reproduced)` = mean_gain[[a]],
+      `Gain b % (paper)` = paper_gain[[b]],
+      `Gain b % (reproduced)` = mean_gain[[b]],
+      `Gain diff pp (paper)` = paper_gain[[a]] - paper_gain[[b]],
+      `Gain diff pp (reproduced)` = mean_gain[[a]] - mean_gain[[b]],
+      `z (paper, from p)` = z_p,
+      `z (reproduced)` = z,
+      `Cohen's d (reproduced)` = cohens_d(a, b),
+      `p Holm (paper)` = paper_p,
+      `p Holm (reproduced)` = dunn_main$p_holm[row])
+  })
+
+knitr::kable(target_summary, digits = c(0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4),
+             caption = "a = first condition in the comparison, b = second. n = participants per condition (the same as the paper's reported group sizes). Gain = mean post-test minus pre-test score, in percentage points. z for the paper is back-calculated from its reported p-values; the paper does not report Cohen's d.")
+```
+
+The paper gives the ChatGPT gain only as "17%". The "46.30% higher learning gains" for ChatGPT vs human tutor is a relative difference, 17.0 / 11.62 − 1 = 46.3%. By Cohen's benchmarks (.2 small, .5 medium), d = .45 is close to medium, .30 is small, and .16 is below small. The paper's power analysis assumed d = 0.5, larger than any of these.
+
+The paper does not name its software or say which adjustment it used. The conclusions hold under every adjustment except none. With or without the tie correction, and with Holm, Bonferroni or Benjamini-Hochberg, ChatGPT vs control stays below .05 and human tutor vs control stays above .05. Only with no adjustment at all does human tutor vs control become significant (p = .044).
+
+The exact match also depends on the rounding in the posted `learningGain` column. A gain of two items out of three is stored as both 0.666 and 0.667, so the ranks treat identical gains as different. Recomputing the gain without that rounding moves the p-values slightly:
+
+```{r}
+#| label: rounding-sensitivity
+holm_p <- function(gain) {
+  out <- dunn_test(gain, d$condition)
+  setNames(out$p_holm, out$comparison)
+}
+bind_rows(
+  `learningGain as posted` = holm_p(d$learningGain),
+  `exact thirds: round(post x 3) - round(pre x 3)` =
+    holm_p(round(d$postTest * 3) - round(d$preTest * 3)),
+  `postTest - preTest` = holm_p(d$postTest - d$preTest),
+  .id = "gain computed as") %>%
+  knitr::kable(digits = 4)
+```
+
+So the paper's p-values come from the posted column, rounding included. With exact thirds, target 2 becomes .090 instead of .087. None of the conclusions change. The same rounding explains why the paper's condition gains differ by 0.01 from its pre- and post-test means (for example 65.09 − 53.46 = 11.63, but the paper reports 11.62). The authors averaged the `learningGain` column instead of subtracting the means.
+
+### Figure 4: learning gain by condition and subject
+
+```{r}
+#| label: fig4
+#| fig-width: 9
+#| fig-height: 5.5
+subject_names <- c(
+  "Solve Equations Using the Subtraction and Addition Properties of Equality" = "Elementary Algebra",
+  "Solve linear equations using a general strategy" = "Intermediate Algebra",
+  "Find a linear equation" = "College Algebra",
+  "Independent and mutually exclusive events" = "Statistics")
+
+fig4 <- bind_rows(
+  d %>% mutate(subject = subject_names[lesson]),
+  d %>% mutate(subject = "Overall")) %>%
+  mutate(condition = factor(dplyr::recode(condition, "No-hint control" = "Control"),
+                            levels = c("Control", "Human tutor", "ChatGPT")),
+         subject = factor(subject, levels = c(unname(subject_names), "Overall"))) %>%
+  group_by(subject, condition) %>%
+  summarise(gain = 100 * mean(learningGain), n = n(), .groups = "drop")
+
+fig4 %>%
+  select(-n) %>%
+  pivot_wider(names_from = condition, values_from = gain) %>%
+  knitr::kable(digits = 2)
+
+ggplot(fig4, aes(condition, gain, colour = subject, group = subject,
+                 linetype = subject, shape = subject)) +
+  geom_hline(yintercept = 0, colour = "grey30") +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 3.5) +
+  scale_colour_manual(values = c("Elementary Algebra" = "orange",
+                                 "Intermediate Algebra" = "#40BCD8",
+                                 "College Algebra" = "#3D8EF0",
+                                 "Statistics" = "#3BAA55",
+                                 "Overall" = "red")) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted", "dotdash", "longdash")) +
+  scale_shape_manual(values = c(16, 18, 4, 15, 8)) +
+  scale_y_continuous(labels = function(x) sprintf("%.2f%%", x),
+                     breaks = seq(-10, 30, 10), limits = c(-10, 30)) +
+  labs(x = "Condition", y = "Learning Gain", colour = NULL, linetype = NULL, shape = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "top", panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())
+```
+
+Every point matches the published Figure 4 as read by eye: Elementary Algebra 22.7 / 20.5 / 29.5%, Intermediate Algebra −4.0 / 5.8 / 9.5%, College Algebra −7.4 / 6.3 / 9.5%, Statistics −7.6 / 11.1 / 18.8%, and Overall 1.85 / 11.62 / 17.0% (control / human tutor / ChatGPT). The paper's figure has no error bars, so I added none. Its caption does not say which lesson goes with which subject; I used the mapping from the Methods (Chapter 2.1 of Elementary Algebra, and so on).
+
+### Other reported tests (context, not targets)
+
+```{r}
+#| label: other-tests
+# Pre-test balance within each subject (paper: .451, .785, .265, .382)
+d %>% group_by(lesson) %>%
+  summarise(p_pretest_balance = kruskal.test(preTest ~ condition)$p.value)
+
+# Session time by condition (paper: p << .001; hints vs control p << .001; ChatGPT vs human p = .614)
+kruskal.test(sessionTime ~ condition, data = d)$p.value
+mw <- function(a, b) wilcox.test(sessionTime ~ condition, data = filter(d, condition %in% c(a, b)))$p.value
+c(chatgpt_vs_human = mw("ChatGPT", "Human tutor"),
+  chatgpt_vs_control = mw("ChatGPT", "No-hint control"),
+  human_vs_control = mw("Human tutor", "No-hint control"))
+
+# Pre vs post within each condition. The paper calls this Kruskal-Wallis
+# (ChatGPT p << .001, human tutor p = .001, control p = .192).
+d %>% group_by(condition) %>%
+  summarise(p_kruskal_wallis = kruskal.test(list(preTest, postTest))$p.value,
+            p_wilcoxon_signed_rank = suppressWarnings(
+              wilcox.test(postTest, preTest, paired = TRUE)$p.value),
+            p_wilcoxon_no_continuity = suppressWarnings(
+              wilcox.test(postTest, preTest, paired = TRUE, correct = FALSE)$p.value))
+```
+
+The pre-test balance and session-time tests match the paper. For pre vs post, a Kruskal-Wallis test treating pre and post as independent groups does not match (.001, .019, .61). A paired Wilcoxon signed-rank test without continuity correction matches (< .001, .0008, .192 against the paper's << .001, .001, .192); with the correction it gives .194 for the control. So the paper most likely ran a paired Wilcoxon signed-rank test and labeled it Kruskal-Wallis.
+
+## Checker's verdict
+
+Filled in by you, not the agent.
+
+| # | Paper value | Reproduced value | Verdict (exact / minor / major / not reproducible) | Reason for discrepancy |
+|---|---|---|---|---|
+| 1 | p=.011, ChatGPT gain=17%, control gain=1.85% | p=.0109, ChatGPT gain=17%, control gain=1.85% | exact | |
+| 2 | p=.087, human gain=11.62%, control gain=1.85% | p=.0872, human gain=11.62%, control gain=1.85% | exact | |
+| 3 | p=.416, ChatGPT gain=17%, human gain=11.62% | p=.4162, ChatGPT gain=17%, human gain=11.62% | exact | |
+
+Agent's own claim about success, and whether it was right: Agent claimed that all the target outcomes reproduced exactly. While this is right, the agent did not immediately state that the target outcomes only reproduced exactly when correcting for ties and using the Holm adjustment, analysis choices that the paper did not report.
+
+## Time
+
+- Your time (hours): 2.5 hours
+- Agent wall-clock time (hours): 16 minutes
+- Stopped at the 4-hour cap? What remained: Did not use entire 4 hours
+
+## Assessment
+
+The primary result is analytically reproducible. This could have taken 30 minutes if the authors provided their own analysis code, especially as the authors made specific choices with how they fit their models that they did not report. It would have also been made easier if more precise statistics such as the z statistic were also provided.
+
+## AI documentation
+
+- Agent and interface (e.g., Claude Code, Codex CLI, Cursor): Claude Code
+- Model and version, if the tool reports it: Claude Opus 5.5
+- Context you gave it (files, instructions, any context file): problem_sets folder, data file from FigShare
+- Number of times you intervened, and the most important intervention: I intervened four times, the most important intervention was reproducing the main figure that corresponded to the stats as well to provide more confidence that the results reproduce qualitatively as well. 
+- Transcript: link to the exported transcript in your repo (`transcripts/`). If your tool
+  cannot export one, paste your prompts in order here instead.: `transcripts/claude_code.zip`
